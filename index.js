@@ -68,6 +68,19 @@ const Todays_deal = mongoose.model("Todays_deal",{
     image: String
   },"Todays_dealcollection");
 
+const Userinfo = mongoose.model("Userinfo",{
+    name:String,
+    emailid:String,
+},"Userinfo_colletion") 
+const cartdata = mongoose.model("cartdata",{
+    email:String,
+    name: String,
+    cprice: String,
+    oprice: String,
+    ratings: String,
+    image: String,
+    count:Number
+},"Cartdata_collection")
 app.post("/todaysdeal", async function(req,res){
     try{
 const img_url = req.body.value.image
@@ -164,7 +177,7 @@ app.post("/submithomeapppliance",async function(req,res){
             folder:"/Audiovedio"
         })
         const image = cloudinary_uplod.url
-    const{name,cprice,oprice,rating}=req.body.value
+    const{name,cprice,oprice,rating,}=req.body.value
     const newhomeappliance = new homeappliance(
         {
             name:name,
@@ -381,6 +394,66 @@ app.post("/verify",(req,res)=>{
  }
 })
 
+app.post("/signinuser",function(req,res){
+    const username =req.body.username
+    const email = req.body.email
+    const newuser = new Userinfo({
+        name:username,
+        emailid:email,
+    })
+    newuser.save().then(()=>{
+        console.log("usersaved")
+    })
+})
+app.post("/addincart",function(req,res){
+    const{name,cprice,oprice,rating,image}=req.body.data
+    const emailid = req.body.email
+    console.log(emailid)
+    const newcart = new cartdata({
+            email:emailid,
+            name:name,
+            cprice:cprice,
+            oprice:oprice,
+            ratings:rating,
+            image:image,
+            count:1
+    })
+    newcart.save().then(()=>{
+        console.log("cartsaved")    
+    })
+})
+app.post("/getcartdata",function(req,res){
+      
+        const emailid = req.body.email
+       cartdata.find({email:emailid}).then((data)=>{
+             res.send(data)
+      })
+})
+app.post("/getusername",function(req,res){
+    const username = req.body.email
+    console.log(username)
+    Userinfo.findOne({emailid:username}).then(function(data){
+        res.send(data)
+    })
+})
+
+app.post("/updatecart",function(req,res){
+   const count=req.body.count
+   const _id=req.body.id
+    cartdata.findByIdAndUpdate(_id,
+       { $set: { count: count } },
+        {new:true}
+    ).then(updated => {
+        console.log("Updated Cart:");
+    })
+})
+app.delete("/removedata/:index",function(req,res){
+    id=req.params.index
+    console.log(id)
+    cartdata.deleteOne({_id:id}).then(()=>{
+        console.log("data deleted")
+    })
+})
 app.listen(5000,function(){
     console.log("server start")
 })
